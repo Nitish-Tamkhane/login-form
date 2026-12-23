@@ -1,0 +1,54 @@
+<form id="userForm">
+    <input type="text" id="name" placeholder="Please enter your name" required><br><br>
+    <input type="email" id="email" placeholder="Please enter your email" required><br><br>
+    <input type="password" id="password" placeholder="Please enter your password" required><br><br>
+    <button type="submit" id="submitBtn">submit</button>
+</form>
+
+<div id="responseMsg"></div>
+
+<script>
+document.getElementById("submitBtn").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const name     = document.getElementById("name").value.trim();
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const msgBox   = document.getElementById("responseMsg");
+
+    if (!name || !email || !password) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "Saare fields bharo.";
+        return;
+    }
+
+    // PHP ke $_POST mein data bhejne ke liye FormData sabse aasan hai
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("email", email);
+    formData.append("password", password);
+
+    fetch("insert_user.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(res => {
+        if (res.status === "success") {
+            msgBox.style.color = "green";
+            msgBox.textContent = res.message;
+            // Fields clear karne ke liye
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("password").value = "";
+        } else {
+            msgBox.style.color = "red";
+            msgBox.textContent = res.message;
+        }
+    })
+    .catch(() => {
+        msgBox.style.color = "red";
+        msgBox.textContent = "Request fail ho gayi.";
+    });
+});
+</script>
